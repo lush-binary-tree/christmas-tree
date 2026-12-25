@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050b18" />
+  <meta name="description" content="精致华丽的互动圣诞树网页：漫天星雪、璀璨灯海、音乐盒旋律与可点击拆开的圣诞祝福礼盒。" />
+  <title>Merry Christmas · 星夜礼赞圣诞树</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-lighting="warm-gold">
+  <!-- 背景极光、星空与飘雪画布 -->
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+  <!-- 前景烟花与拆礼星尘粒子画布 -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- 主视口容器 -->
+  <div class="scene-shell">
+    <!-- 顶部优雅标题与收集进度 -->
+    <header class="top-bar">
+      <div class="brand-lockup">
+        <span class="eyebrow">WINTER SOLSTICE · 2026</span>
+        <h1 class="main-title">Merry Christmas</h1>
+        <p class="subtitle">轻触树上的礼盒与星冠，拆开专属圣诞祝福</p>
+      </div>
+
+      <div class="status-cluster">
+        <button type="button" class="progress-pill" id="progress-pill" aria-label="查看祝福收集进度">
+          <span class="pill-icon" aria-hidden="true">✦</span>
+          <span class="pill-text">已拆礼盒 <strong id="opened-count">0</strong> / <span id="total-count">8</span></span>
+          <span class="pill-bar"><span class="pill-fill" id="progress-fill"></span></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 中央华丽圣诞树舞台 -->
+    <main class="tree-stage" id="tree-stage">
+      <div class="ambient-halo" aria-hidden="true"></div>
+
+      <div class="tree-wrapper" id="tree-wrapper">
+        <!-- 交互式精致 SVG 圣诞树 -->
+        <svg
+          id="christmas-tree-svg"
+          class="christmas-tree-svg"
+          viewBox="0 0 640 820"
+          role="img"
+          aria-label="挂满灯串与礼盒的华丽圣诞树"
+        >
+          <defs>
+            <!-- 树冠多层奢华松针渐变 -->
+            <radialGradient id="pine-tier-1" cx="46%" cy="22%" r="72%">
+              <stop offset="0%" stop-color="#2a7c5f" />
+              <stop offset="52%" stop-color="#134e3a" />
+              <stop offset="100%" stop-color="#07261c" />
+            </radialGradient>
+            <radialGradient id="pine-tier-2" cx="48%" cy="24%" r="75%">
+              <stop offset="0%" stop-color="#246e54" />
+              <stop offset="55%" stop-color="#0f4432" />
+              <stop offset="100%" stop-color="#062118" />
+            </radialGradient>
+            <radialGradient id="pine-tier-3" cx="50%" cy="25%" r="76%">
+              <stop offset="0%" stop-color="#1f634c" />
+              <stop offset="58%" stop-color="#0d3c2c" />
+              <stop offset="100%" stop-color="#051c14" />
+            </radialGradient>
+            <radialGradient id="pine-tier-4" cx="50%" cy="26%" r="78%">
+              <stop offset="0%" stop-color="#1c5a44" />
+              <stop offset="60%" stop-color="#0b3527" />
+              <stop offset="100%" stop-color="#041811" />
+            </radialGradient>
+
+            <!-- 霜雪高光渐变 -->
+            <linearGradient id="snow-frost" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#cde4ff" stop-opacity="0.06" />
+            </linearGradient>
+
+            <!-- 树干木纹渐变 -->
+            <linearGradient id="trunk-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#24130a" />
+              <stop offset="35%" stop-color="#5a341e" />
+              <stop offset="65%" stop-color="#422312" />
+              <stop offset="100%" stop-color="#1c0e07" />
+            </linearGradient>
+
+            <!-- 天鹅绒树裙渐变 -->
+            <radialGradient id="skirt-grad" cx="50%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#a81d38" />
+              <stop offset="62%" stop-color="#6d0e22" />
+              <stop offset="100%" stop-color="#3a0510" />
+            </radialGradient>
+
+            <!-- 香槟金丝带与星冠渐变 -->
+            <linearGradient id="gold-metallic" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fff8d6" />
+              <stop offset="32%" stop-color="#f5d37a" />
+              <stop offset="68%" stop-color="#c99632" />
+              <stop offset="100%" stop-color="#ffefb5" />
+            </linearGradient>
+            <linearGradient id="ribbon-garland" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#a87924" stop-opacity="0.35" />
+              <stop offset="28%" stop-color="#ffe7a3" stop-opacity="0.95" />
+              <stop offset="52%" stop-color="#fff9df" stop-opacity="1" />
+              <stop offset="76%" stop-color="#e3b652" stop-opacity="0.92" />
+              <stop offset="100%" stop-color="#9e6d1c" stop-opacity="0.3" />
+            </linearGradient>
+
+            <!-- 装饰球质感渐变 -->
+            <radialGradient id="orn-ruby" cx="32%" cy="28%" r="70%">
+              <stop offset="0%" stop-color="#ff9aa8" />
+              <stop offset="30%" stop-color="#d62843" />
+              <stop offset="80%" stop-color="#7c0a1e" />
+              <stop offset="100%" stop-color="#440310" />
+            </radialGradient>
+            <radialGradient id="orn-gold" cx="32%" cy="28%" r="70%">
+              <stop offset="0%" stop-color="#fffbe6" />
+              <stop offset="32%" stop-color="#f4cf6d" />
+              <stop offset="78%" stop-color="#b98324" />
+              <stop offset="100%" stop-color="#6e4a0c" />
+            </radialGradient>
+            <radialGradient id="orn-pearl" cx="30%" cy="26%" r="70%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="45%" stop-color="#f2e6d5" />
+              <stop offset="85%" stop-color="#c4b29c" />
+              <stop offset="100%" stop-color="#877663" />
+            </radialGradient>
+            <radialGradient id="orn-sapphire" cx="32%" cy="28%" r="70%">
+              <stop offset="0%" stop-color="#a6d4ff" />
+              <stop offset="35%" stop-color="#2867a8" />
+              <stop offset="82%" stop-color="#0f3059" />
+              <stop offset="100%" stop-color="#081a33" />
+            </radialGradient>
+
+            <!-- 地面柔光阴影 -->
+            <radialGradient id="floor-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#f7cf73" stop-opacity="0.36" />
+              <stop offset="48%" stop-color="#4a8270" stop-opacity="0.14" />
+              <stop offset="100%" stop-color="#040814" stop-opacity="0" />
+            </radialGradient>
+
+            <!-- 星星与灯光发光滤镜 -->
+            <filter id="star-glow" x="-80%" y="-80%" width="260%" height="260%">
+              <feGaussianBlur stdDeviation="8" result="blur1" />
+              <feGaussianBlur stdDeviation="2.5" result="blur2" />
+              <feMerge>
+                <feMergeNode in="blur1" />
+                <feMergeNode in="blur2" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter id="soft-shadow" x="-25%" y="-25%" width="150%" height="150%">
+              <feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#02080d" flood-opacity="0.58" />
+            </filter>
+            <filter id="gift-shadow" x="-35%" y="-35%" width="170%" height="170%">
+              <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#030710" flood-opacity="0.62" />
+            </filter>
+          </defs>
+
+          <!-- 雪地光池与底座 -->
+          <g class="tree-base">
+            <ellipse cx="320" cy="744" rx="250" ry="52" fill="url(#floor-glow)" />
+            <ellipse cx="320" cy="748" rx="192" ry="32" fill="#030913" opacity="0.72" />
+            <!-- 奢华酒红金边树裙 -->
+            <ellipse cx="320" cy="738" rx="142" ry="26" fill="url(#skirt-grad)" stroke="url(#gold-metallic)" stroke-width="2.5" />
+            <ellipse cx="320" cy="738" rx="126" ry="20" fill="none" stroke="#f7df9d" stroke-width="1" stroke-dasharray="4 6" opacity="0.55" />
+            <!-- 树干 -->
+            <path d="M294 648 L346 648 L354 736 Q320 748 286 736 Z" fill="url(#trunk-grad)" />
+            <path d="M306 658 L302 730 M325 654 L328 734" stroke="#6d4328" stroke-width="2" stroke-linecap="round" opacity="0.32" />
+          </g>
+
+          <!-- 树冠主体：6层雕塑感松枝，自下而上叠放 -->
+          <g class="tree-foliage">
+            <!-- 第6层（最底层，宽阔饱满） -->
+            <g filter="url(#soft-shadow)">
+              <path
+                d="M320 455 C235 512, 148 592, 84 664
+                   Q124 686, 168 672 Q212 694, 260 678 Q320 704, 380 678 Q428 694, 472 672 Q516 686, 556 664
+                   C492 592, 405 512, 320 455 Z"
+                fill="url(#pine-tier-4)"
+              />
+              <path
+                d="M92 661 Q128 678, 168 666 Q212 686, 260 671 Q320 695, 380 671 Q428 686, 472 666 Q512 678, 548 661"
+                fill="none" stroke="url(#snow-frost)" stroke-width="4" stroke-linecap="round"
+              />
+            </g>
+
+            <!-- 第5层 -->
+            <g filter="url(#soft-shadow)">
+              <path
+                d="M320 374 C248 428, 174 498, 114 576
+                   Q154 598, 198 584 Q242 606, 286 592 Q320 612, 354 592 Q398 606, 442 584 Q486 598, 526 576
+                   C466 498, 392 428, 320 374 Z"
+                fill="url(#pine-tier-3)"
+              />
+              <path
+                d="M122 573 Q158 590, 198 578 Q242 598, 286 585 Q320 603, 354 585 Q398 598, 442 578 Q482 590, 518 573"
+                fill="none" stroke="url(#snow-frost)" stroke-width="3.6" stroke-linecap="round"
+              />
+            </g>
+
+            <!-- 第4层 -->
+            <g filter="url(#soft-shadow)">
+              <path
+                d="M320 296 C258 346, 198 412, 146 488
+                   Q184 508, 224 494 Q270 516, 320 502 Q370 516, 416 494 Q456 508, 494 488
+                   C442 412, 382 346, 320 296 Z"
+                fill="url(#pine-tier-3)"
+              />
+              <path
+                d="M154 485 Q186 500, 224 488 Q270 508, 320 495 Q370 508, 416 488 Q454 500, 486 485"
+                fill="none" stroke="url(#snow-frost)" stroke-width="3.3" stroke-linecap="round"
+              />
+            </g>
+
+            <!-- 第3层 -->
+            <g filter="url(#soft-shadow)">
+              <path
+                d="M320 222 C268 270, 220 330, 178 402
+                   Q212 420, 250 406 Q286 424, 320 412 Q354 424, 390 406 Q428 420, 462 402
+                   C420 330, 372 270, 320 222 Z"
+                fill="url(#pine-tier-2)"
+              />
+              <path
+                d="M186 399 Q214 412, 250 400 Q286 416, 320 406 Q354 416, 390 400 Q426 412, 454 399"
+                fill="none" stroke="url(#snow-frost)" stroke-width="3" stroke-linecap="round"
+              />
+            </g>
+
+            <!-- 第2层 -->
+            <g filter="url(#soft-shadow)">
+              <path
+                d="M320 156 C278 200, 240 254, 210 318
+                   Q242 334, 276 320 Q320 338, 364 320 Q398 334, 430 318
+                   C400 254, 362 200, 320 156 Z"
+                fill="url(#pine-tier-2)"
+              />
+              <path
+                d="M218 315 Q245 327, 276 315 Q320 330, 364 315 Q395 327, 422 315"
+                fill="none" stroke="url(#snow-frost)" stroke-width="2.7" stroke-linecap="round"
+              />
+            </g>
+
+            <!-- 第1层（树尖） -->
+            <g filter="url(#soft-shadow)">
+              <path
+                d="M320 98 C292 142, 266 188, 244 238
+                   Q274 252, 320 242 Q366 252, 396 238
+                   C374 188, 348 142, 320 98 Z"
+                fill="url(#pine-tier-1)"
+              />
+              <path
+                d="M252 236 Q278 245, 320 237 Q362 245, 388 236"
+                fill="none" stroke="url(#snow-frost)" stroke-width="2.4" stroke-linecap="round"
+              />
+            </g>
+          </g>
+
+          <!-- 流动香槟金丝带与珍珠花环 -->
+          <g class="garlands" fill="none">
+            <path class="garland-ribbon" d="M262 214 Q324 254, 382 226" stroke="url(#ribbon-garland)" stroke-width="7" stroke-linecap="round" />
+            <path class="garland-ribbon" d="M218 302 Q314 364, 418 310" stroke="url(#ribbon-garland)" stroke-width="8.5" stroke-linecap="round" />
+            <path class="garland-ribbon" d="M180 390 Q316 462, 456 392" stroke="url(#ribbon-garland)" stroke-width="9.5" stroke-linecap="round" />
+            <path class="garland-ribbon" d="M144 484 Q322 566, 492 482" stroke="url(#ribbon-garland)" stroke-width="10.5" stroke-linecap="round" />
+            <path class="garland-ribbon" d="M108 584 Q320 676, 528 576" stroke="url(#ribbon-garland)" stroke-width="11.5" stroke-linecap="round" />
+
+            <!-- 精细金珠点缀线 -->
+            <path class="pearl-chain" d="M254 226 Q322 268, 388 236" stroke="#fff3c6" stroke-width="2.4" stroke-dasharray="1 10" stroke-linecap="round" opacity="0.88" />
+            <path class="pearl-chain" d="M210 314 Q316 378, 426 322" stroke="#fff3c6" stroke-width="2.6" stroke-dasharray="1 11" stroke-linecap="round" opacity="0.86" />
+            <path class="pearl-chain" d="M172 404 Q318 476, 464 406" stroke="#fff3c6" stroke-width="2.8" stroke-dasharray="1 12" stroke-linecap="round" opacity="0.85" />
+            <path class="pearl-chain" d="M136 498 Q322 580, 502 496" stroke="#fff3c6" stroke-width="3" stroke-dasharray="1 13" stroke-linecap="round" opacity="0.84" />
+            <path class="pearl-chain" d="M98 598 Q320 692, 538 590" stroke="#fff3c6" stroke-width="3.2" stroke-dasharray="1 14" stroke-linecap="round" opacity="0.82" />
+          </g>
+
+          <!-- 璀璨灯串层（由 JS 注入多组有机呼吸光点） -->
+          <g id="fairy-lights-layer"></g>
+
+          <!-- 玻璃与珍珠圣诞球装饰层 -->
+          <g id="ornaments-layer"></g>
+
+          <!-- 树下氛围小礼盒装饰（增添层次感） -->
+          <g class="base-decor-gifts" opacity="0.92">
+            <!-- 左侧小装饰礼盒 -->
+            <g transform="translate(174 694) rotate(-6)">
+              <rect x="0" y="10" width="46" height="34" rx="5" fill="#7c152b" stroke="#e4bc62" stroke-width="1.3" />
+              <rect x="-3" y="4" width="52" height="10" rx="3" fill="#9c1e39" stroke="#f5d585" stroke-width="1.2" />
+              <rect x="20" y="4" width="6" height="40" fill="url(#gold-metallic)" />
+              <path d="M23 4 C14 -6, 6 -2, 16 4 M23 4 C32 -6, 40 -2, 30 4" fill="none" stroke="#f7dc92" stroke-width="2.4" stroke-linecap="round" />
+            </g>
+            <!-- 右侧小装饰礼盒 -->
+            <g transform="translate(416 692) rotate(5)">
+              <rect x="0" y="10" width="50" height="36" rx="5" fill="#124739" stroke="#e4bc62" stroke-width="1.3" />
+              <rect x="-3" y="4" width="56" height="10" rx="3" fill="#1a5e4c" stroke="#f5d585" stroke-width="1.2" />
+              <rect x="22" y="4" width="6" height="42" fill="url(#gold-metallic)" />
+              <path d="M25 4 C16 -6, 8 -2, 18 4 M25 4 C34 -6, 42 -2, 32 4" fill="none" stroke="#f7dc92" stroke-width="2.4" stroke-linecap="round" />
+            </g>
+          </g>
+
+          <!-- 可点击的8份树上礼盒层（由 JS 渲染精致SVG礼盒并绑定互动） -->
+          <g id="gifts-layer"></g>
+
+          <!-- 树顶可点击伯利恒星冠 -->
+          <g transform="translate(320 82)">
+            <g
+              id="tree-star-topper"
+              class="star-topper"
+              role="button"
+              tabindex="0"
+              aria-label="点击圣诞树顶星，触发星光瀑布与许愿烟花"
+            >
+              <!-- 扩大的隐形点击热区，方便手机端触碰 -->
+              <circle cx="0" cy="0" r="46" fill="transparent" />
+              <g class="star-halo-rays" opacity="0.72">
+                <line x1="0" y1="-56" x2="0" y2="56" stroke="#fff3c4" stroke-width="1.8" stroke-linecap="round" />
+                <line x1="-56" y1="0" x2="56" y2="0" stroke="#fff3c4" stroke-width="1.8" stroke-linecap="round" />
+                <line x1="-38" y1="-38" x2="38" y2="38" stroke="#f7d57c" stroke-width="1.2" stroke-linecap="round" />
+                <line x1="38" y1="-38" x2="-38" y2="38" stroke="#f7d57c" stroke-width="1.2" stroke-linecap="round" />
+              </g>
+              <circle cx="0" cy="0" r="28" fill="#ffe49e" opacity="0.22" filter="url(#star-glow)" />
+              <!-- 八角璀璨星主体 -->
+              <path
+                d="M0 -36 L8 -11 L34 -11 L13 5 L21 31 L0 15 L-21 31 L-13 5 L-34 -11 L-8 -11 Z"
+                fill="url(#gold-metallic)"
+                stroke="#fffbe8"
+                stroke-width="1.4"
+                filter="url(#star-glow)"
+              />
+              <!-- 内层星芒高光 -->
+              <path
+                d="M0 -21 L4.5 -5.5 L20 -5.5 L7.5 3.5 L12 18 L0 9 L-12 18 L-7.5 3.5 L-20 -5.5 L-4.5 -5.5 Z"
+                fill="#fffdf2"
+                opacity="0.88"
+              />
+            </g>
+          </g>
+        </svg>
+
+        <!-- 桌面端礼盒悬浮提示 -->
+        <div class="gift-tooltip" id="gift-tooltip" role="tooltip" aria-hidden="true"></div>
+      </div>
+
+      <!-- 底部轻提示条（收集完成时升级为彩蛋按钮） -->
+      <div class="stage-hint" id="stage-hint">
+        <span class="hint-dot" aria-hidden="true"></span>
+        <span id="hint-text">点击树上任意礼盒拆开祝福 · 点击树顶星辰可许愿</span>
+      </div>
+    </main>
+
+    <!-- 底部奢华毛玻璃互动控制栏 -->
+    <nav class="control-dock" aria-label="圣诞树互动控制">
+      <button type="button" class="dock-btn" id="btn-music" aria-pressed="false">
+        <span class="dock-icon" aria-hidden="true">♪</span>
+        <span class="dock-label">音乐盒</span>
+      </button>
+      <button type="button" class="dock-btn" id="btn-lighting">
+        <span class="dock-icon" aria-hidden="true">✧</span>
+        <span class="dock-label" id="lighting-label">暖金流光</span>
+      </button>
+      <button type="button" class="dock-btn" id="btn-snow">
+        <span class="dock-icon" aria-hidden="true">❄</span>
+        <span class="dock-label" id="snow-label">瑞雪纷飞</span>
+      </button>
+      <button type="button" class="dock-btn" id="btn-firework">
+        <span class="dock-icon" aria-hidden="true">✺</span>
+        <span class="dock-label">许愿烟花</span>
+      </button>
+      <button type="button" class="dock-btn" id="btn-next-gift">
+        <span class="dock-icon" aria-hidden="true">🎁</span>
+        <span class="dock-label" id="next-gift-label">拆下一份</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 精致烫金祝福贺卡弹窗 -->
+  <div class="modal-backdrop" id="blessing-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="blessing-card" id="blessing-card">
+      <div class="card-foil-border" aria-hidden="true"></div>
+      <div class="card-corner tl" aria-hidden="true">✦</div>
+      <div class="card-corner tr" aria-hidden="true">✦</div>
+      <div class="card-corner bl" aria-hidden="true">✦</div>
+      <div class="card-corner br" aria-hidden="true">✦</div>
+
+      <button type="button" class="modal-close" id="modal-close" aria-label="关闭祝福卡片">✕</button>
+
+      <div class="card-badge" id="modal-badge">NO. 01 · CHRISTMAS BLESSING</div>
+      <div class="card-emblem" id="modal-emblem" aria-hidden="true">✨</div>
+      <h2 class="card-title" id="modal-title">身体健康</h2>
+      <p class="card-subtitle" id="modal-subtitle">MAY GOOD HEALTH ALWAYS BE WITH YOU</p>
+
+      <div class="card-divider" aria-hidden="true">
+        <span></span><i>✦</i><span></span>
+      </div>
+
+      <p class="card-message" id="modal-message"></p>
+      <p class="card-poem" id="modal-poem"></p>
+
+      <div class="card-actions">
+        <button type="button" class="btn-primary" id="modal-accept">收下这份祝福 ✨</button>
+        <button type="button" class="btn-secondary" id="modal-next">下一份礼物 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全收集终极彩蛋Toast提示 -->
+  <div class="finale-banner" id="finale-banner" aria-live="polite" aria-hidden="true">
+    <span class="finale-star">✦</span>
+    <span>已集齐全部 8 份圣诞祝福！愿你 2026 岁末安暖，来年万事胜意</span>
+    <button type="button" class="finale-reset" id="btn-reset-gifts">重新拆礼</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
